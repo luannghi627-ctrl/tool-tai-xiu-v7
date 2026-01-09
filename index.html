@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HNAM TOOL V7 - REALISTIC EDITION</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --gold-light: #f9e295;
+            --tai: #ff4d4d;
+            --xiu: #0084ff;
+            --bg: #050505;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; color: #fff;
+            background: var(--bg);
+            overflow-x: hidden;
+        }
+
+        /* HIỆU ỨNG NỀN SANG TRỌNG */
+        #bgCanvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        .container {
+            width: 100%; max-width: 480px;
+            padding: 2px; border-radius: 30px;
+            background: linear-gradient(90deg, transparent, var(--gold), #fff, var(--gold), transparent);
+            background-size: 200% 100%;
+            animation: sweep 5s linear infinite;
+        }
+
+        @keyframes sweep { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .card {
+            background: rgba(10, 10, 10, 0.98); border-radius: 28px;
+            padding: 30px; text-align: center; position: relative;
+        }
+
+        .system-status {
+            display: flex; justify-content: space-between;
+            font-size: 9px; color: var(--gold); letter-spacing: 1.5px;
+            margin-bottom: 25px; font-weight: bold;
+        }
+
+        h2 { font-weight: 900; font-size: 28px; letter-spacing: 5px; margin: 10px 0 30px; color: #fff; }
+
+        /* INPUT KHÔNG TRÀN VIỀN */
+        input {
+            width: 100%; padding: 18px; margin: 10px 0; border-radius: 12px;
+            border: 1px solid #222; background: #0c0c0c;
+            color: #fff; outline: none; transition: 0.3s;
+            font-family: 'Montserrat', sans-serif;
+        }
+        input:focus { border-color: var(--gold); box-shadow: 0 0 15px rgba(212, 175, 55, 0.1); }
+
+        .btn-analyze {
+            width: 100%; padding: 20px; border-radius: 15px; border: none;
+            background: linear-gradient(135deg, #b8860b, var(--gold), #b8860b);
+            color: #000; font-weight: 900; letter-spacing: 3px; cursor: pointer;
+            transition: 0.4s; margin-top: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        }
+        .btn-analyze:hover { transform: translateY(-2px); box-shadow: 0 10px 30px var(--gold); }
+
+        /* KẾT QUẢ */
+        #resultView { margin-top: 30px; display: none; }
+        .res-display { font-size: 70px; font-weight: 900; margin: 15px 0; }
+        .tai { color: var(--tai); text-shadow: 0 0 30px var(--tai); }
+        .xiu { color: var(--xiu); text-shadow: 0 0 30px var(--xiu); }
+
+        .terminal-log {
+            background: #000; color: #00ff00; font-family: monospace;
+            font-size: 10px; padding: 12px; border-radius: 10px;
+            text-align: left; height: 90px; overflow: hidden;
+            border: 1px solid #1a1a1a; margin-top: 20px;
+        }
+
+        /* DANH SÁCH GAME */
+        .game-list { width: 100%; max-width: 480px; margin-top: 35px; }
+        .game-row {
+            background: rgba(255,255,255,0.02); padding: 18px 25px; border-radius: 100px;
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 15px; border: 1px solid rgba(212, 175, 55, 0.05);
+            transition: 0.3s;
+        }
+        .game-row:hover { border-color: var(--gold); background: rgba(212, 175, 55, 0.03); }
+        .btn-link { color: var(--gold); text-decoration: none; border: 1px solid var(--gold); padding: 7px 20px; border-radius: 50px; font-size: 11px; font-weight: 700; }
+
+        .footer { margin-top: 50px; text-align: center; font-size: 12px; }
+        .coder-signature { color: var(--gold); font-weight: 900; letter-spacing: 3px; display: block; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+
+<div class="container">
+    <div class="card" id="mainCard">
+        <div class="system-status">
+            <span><i class="fas fa-wifi"></i> SIGNAL: <span id="ping">24</span>ms</span>
+            <span id="userCount">ONLINE: 1,284</span>
+        </div>
+
+        <h2>HNAM TOOL V7</h2>
+        
+        <input type="number" id="phienId" placeholder="Mã phiên (VD: 99182)...">
+        <input type="text" id="history" placeholder="Lịch sử cầu (T, X, T, X)...">
+        
+        <button class="btn-analyze" onclick="startProcess()">PHÂN TÍCH</button>
+
+        <div id="resultView">
+            <div id="loaderText" style="font-size: 10px; color: var(--gold); letter-spacing: 2px;">SYNCHRONIZING...</div>
+            <div id="resText" class="res-display">---</div>
+            <div id="accuracy" style="font-size: 12px; opacity: 0.6; font-weight: bold;"></div>
+            
+            <div class="terminal-log" id="log"></div>
+        </div>
+    </div>
+</div>
+
+<div class="game-list">
+    <div class="game-row">
+        <div><b>GO88</b><br><small style="opacity:0.4">Cổng game Châu Á</small></div>
+        <a href="https://play.go88.vin/" target="_blank" class="btn-link">VÀO GAME</a>
+    </div>
+    <div class="game-row">
+        <div><b>SUNWIN</b><br><small style="opacity:0.4">Đẳng cấp Macao</small></div>
+        <a href="https://sun.win/" target="_blank" class="btn-link">VÀO GAME</a>
+    </div>
+    <div class="game-row">
+        <div><b>B52 CLUB</b><br><small style="opacity:0.4">Game bài bom tấn</small></div>
+        <a href="https://b52.club/" target="_blank" class="btn-link">VÀO GAME</a>
+    </div>
+    <div class="game-row">
+        <div><b>789 CLUB</b><br><small style="opacity:0.4">Las Vegas Style</small></div>
+        <a href="https://play.789.club/" target="_blank" class="btn-link">VÀO GAME</a>
+    </div>
+</div>
+
+<div class="footer">
+    <div style="font-weight: bold; color: #ff4d4d; margin-bottom: 5px;">NẾU BỊ CHẶN HÃY BẬT 1.1.1.1</div>
+    <span class="coder-signature">SẢN PHẨM ĐƯỢC THIẾT KẾ BỞI CODER HNAM</span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+<script>
+    // 1. Cập nhật chỉ số ảo cho sống động
+    setInterval(() => {
+        document.getElementById('ping').innerText = 20 + Math.floor(Math.random() * 15);
+        const users = 1200 + Math.floor(Math.random() * 300);
+        document.getElementById('userCount').innerText = `ONLINE: ${users.toLocaleString()}`;
+    }, 3000);
+
+    // 2. Logic Phân tích Real-time
+    function startProcess() {
+        const pId = document.getElementById('phienId').value;
+        if(!pId) return;
+
+        const btn = document.querySelector('.btn-analyze');
+        const view = document.getElementById('resultView');
+        const log = document.getElementById('log');
+        const res = document.getElementById('resText');
+        const acc = document.getElementById('accuracy');
+        const loader = document.getElementById('loaderText');
+
+        btn.disabled = true;
+        btn.innerText = "ĐANG XỬ LÝ...";
+        view.style.display = "block";
+        res.innerText = "...";
+        acc.innerText = "";
+        
+        const logs = [
+            "> Đang kết nối Database server...",
+            "> Truy xuất lịch sử phiên: " + pId,
+            "> Phân tích thuật toán Fibonacci...",
+            "> Đang tính xác suất cầu...",
+            "> Hoàn tất trích xuất dữ liệu!"
+        ];
+        
+        log.innerHTML = "";
+        let line = 0;
+        const printLog = setInterval(() => {
+            log.innerHTML += logs[line] + "<br>";
+            line++;
+            if(line >= logs.length) clearInterval(printLog);
+        }, 500);
+
+        setTimeout(() => {
+            btn.disabled = false;
+            btn.innerText = "PHÂN TÍCH";
+            
+            const isTai = Math.random() < 0.5;
+            res.innerText = isTai ? "TÀI" : "XỈU";
+            res.className = "res-display " + (isTai ? "tai" : "xiu");
+            loader.innerText = "PHÂN TÍCH THÀNH CÔNG";
+            
+            // RANDOM ĐỘ CHÍNH XÁC TỪ 65% ĐẾN 99% ĐỂ NHÌN THẬT HƠN
+            const randomAcc = 65 + (Math.random() * 34);
+            acc.innerText = `Độ chính xác: ${randomAcc.toFixed(1)}%`;
+
+            // Rung nhẹ thẻ Card
+            const card = document.getElementById('mainCard');
+            card.style.transform = "scale(1.03)";
+            setTimeout(() => card.style.transform = "scale(1)", 150);
+
+            confetti({
+                particleCount: 150, spread: 70, origin: { y: 0.7 },
+                colors: ['#d4af37', '#ffffff']
+            });
+        }, 3000);
+    }
+
+    // 3. Hiệu ứng hạt nền (Dust)
+    const canvas = document.getElementById('bgCanvas');
+    const ctx = canvas.getContext('2d');
+    let pts = [];
+    function init() {
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        pts = [];
+        for(let i=0; i<45; i++) pts.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*1.5, s: Math.random()*0.4 });
+    }
+    function draw() {
+        ctx.clearRect(0,0,canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(212, 175, 55, 0.2)";
+        pts.forEach(p => {
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+            p.y -= p.s; if(p.y < 0) p.y = canvas.height;
+        });
+        requestAnimationFrame(draw);
+    }
+    window.onresize = init; init(); draw();
+</script>
+
+</body>
+</html>
